@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Database Analytics Dashboard</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-light">
+
+<div class="container mt-5">
+    <h2 class="mb-4 text-center">🛒 Database Executive Dashboard</h2>
+    
+    <div class="row">
+        <!-- Doughnut Chart: Sales by Category -->
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title text-center">Revenue by Category</h5>
+                    <canvas id="categoryChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bar Chart: Order Status -->
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title text-center">Order Fulfillment Status</h5>
+                    <canvas id="statusChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const API_BASE_URL = 'http://localhost:3000/api/analytics';
+
+    // API se data lekar Doughnut Chart banayega
+    async function loadCategoryChart() {
+        const response = await fetch(`${API_BASE_URL}/sales-by-category`);
+        const data = await response.json();
+        
+        const labels = data.map(item => item.category);
+        const revenues = data.map(item => item.revenue);
+
+        new Chart(document.getElementById('categoryChart'), {
+            type: 'doughnut',
+            data: {
+                labels: labels,
+                datasets: [{
+                    data: revenues,
+                    backgroundColor: ['#0d6efd', '#198754', '#ffc107', '#dc3545']
+                }]
+            }
+        });
+    }
+
+    // API se data lekar Bar Chart banayega
+    async function loadStatusChart() {
+        const response = await fetch(`${API_BASE_URL}/order-status`);
+        const data = await response.json();
+        
+        const labels = data.map(item => item.status);
+        const counts = data.map(item => item.count);
+
+        new Chart(document.getElementById('statusChart'), {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Number of Orders',
+                    data: counts,
+                    backgroundColor: '#0dcaf0'
+                }]
+            },
+            options: {
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+    }
+
+    // Dono charts ko load karo
+    loadCategoryChart();
+    loadStatusChart();
+</script>
+
+</body>
+</html>
